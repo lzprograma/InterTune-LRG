@@ -989,7 +989,7 @@
     <string name="familiarity_description">Quanto da linha Melhores recomendações vai para músicas que você ouviu bastante nas últimas duas semanas e já pode ouvir de novo: %1$d de 20 cards. As músicas que você já cansou de ouvir saem sozinhas.</string>
     <string name="why_these_lane_again">%1$d que você sempre volta a ouvir</string>
     <string name="similar_source">Músicas parecidas de</string>
-    <string name="login_reassurance">Esta é a própria página de login do Google. O InterTune nunca vê sua senha. Ele guarda só a sessão que o YouTube Music devolve.</string>
+    <string name="login_reassurance">Calma bonitão, tem que logar com o YT Music.</string>
     <string name="login_secure">Conexão segura</string>
     <string name="login_signing_in_as">Entrando como %1$s</string>
     <string name="login_no_account_picked">Nenhuma conta deste celular</string>
