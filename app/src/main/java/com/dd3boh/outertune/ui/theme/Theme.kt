@@ -14,31 +14,25 @@ import androidx.compose.material3.RippleConfiguration
 import androidx.compose.material3.LocalRippleConfiguration
 import android.content.Context
 import android.graphics.Bitmap
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.SaverScope
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
-import androidx.palette.graphics.Palette
-import com.dd3boh.outertune.constants.Unreleased
 import com.google.material.color.dynamiccolor.DynamicScheme
 import com.google.material.color.hct.Hct
 import com.google.material.color.scheme.SchemeTonalSpot
-import com.google.material.color.score.Score
 
 // A fixed neutral seed keeps every Material surface and accent in the grayscale palette.
 val DefaultThemeColor = Color(0xFF808080)
 
 @Composable
+@Suppress("UNUSED_PARAMETER")
 fun OuterTuneTheme(
     context: Context,
     darkTheme: Boolean = isSystemInDarkTheme(),
