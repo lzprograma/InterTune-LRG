@@ -768,6 +768,10 @@ fun HomeScreen(
             contentPadding = LocalPlayerAwareWindowInsets.current.asPaddingValues(),
             modifier = if (Unreleased.KEPT_QUICK_PICKS) Modifier.fingerOn { fingerOnHome = it } else Modifier,
         ) {
+            item(key = "lunz_header", contentType = "lunz_header") {
+                HarvardHomeHeader()
+            }
+
             item(key = "tiles", contentType = "tiles") {
                 Row(
                     modifier = Modifier
