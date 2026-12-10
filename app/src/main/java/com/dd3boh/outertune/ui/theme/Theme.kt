@@ -35,8 +35,8 @@ import com.google.material.color.hct.Hct
 import com.google.material.color.scheme.SchemeTonalSpot
 import com.google.material.color.score.Score
 
-// TODO: support for custom accent
-val DefaultThemeColor = Color(0xFFED5564)
+// A fixed neutral seed keeps every Material surface and accent in the grayscale palette.
+val DefaultThemeColor = Color(0xFF808080)
 
 @Composable
 fun OuterTuneTheme(
@@ -47,32 +47,27 @@ fun OuterTuneTheme(
     themeColor: Color = DefaultThemeColor,
     content: @Composable () -> Unit,
 ) {
-    val colorScheme = remember(darkTheme, pureBlack, themeColor) {
-       if (themeColor == DefaultThemeColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val systemTheme = if (darkTheme) {
-                dynamicDarkColorScheme(context).pureBlack(pureBlack)
-            } else {
-                dynamicLightColorScheme(context)
-            }
+    val colorScheme = remember(darkTheme, pureBlack, highContrastCompat) {
+        val neutralSource = Hct.fromInt(Color(0xFF808080).toArgb())
+        val neutralScheme = SchemeTonalSpot(neutralSource, darkTheme, 0.0)
+            .toColorScheme()
+            .copy(
+                error = Color(0xFFBDBDBD),
+                onError = Color.Black,
+                errorContainer = Color(0xFF424242),
+                onErrorContainer = Color.White,
+            )
 
-
-            // when high contrast mode Android collapses all accent colours into (more or less) one shade. We use
-            // secondaryContainer and onSecondaryContainer weirdly in several places in terms of theming so just replace
-            // those with shades that make sense
-            if (highContrastCompat) {
-                systemTheme.copy(
-                    secondaryContainer = systemTheme.surfaceContainerHigh,
-                    onSecondaryContainer = systemTheme.secondary,
-                )
-            } else {
-                systemTheme
-            }
+        val accessibleScheme = if (highContrastCompat) {
+            neutralScheme.copy(
+                secondaryContainer = neutralScheme.surfaceContainerHigh,
+                onSecondaryContainer = neutralScheme.secondary,
+            )
         } else {
-            val source = Hct.fromInt(themeColor.toArgb())
-            (if (Unreleased.COVER_ACCENT) CoverAccent.scheme(source, darkTheme) else SchemeTonalSpot(source, darkTheme, 0.0))
-                .toColorScheme()
-                .pureBlack(darkTheme && pureBlack)
+            neutralScheme
         }
+
+        accessibleScheme.pureBlack(darkTheme && pureBlack)
     }
 
     MaterialTheme(
@@ -106,24 +101,19 @@ private val KeyFocusRippleAlpha = RippleAlpha(
     pressedAlpha = 0.1f,
 )
 
-fun Bitmap.extractThemeColor(): Color {
-    val rankedColors = Score.score(mainColours())
-    return Color(rankedColors.first())
-}
+fun Bitmap.extractThemeColor(): Color = Color(0xFF808080)
 
 /**
  * The colour the app's theme is built from: [extractThemeColor]'s, or with [CoverAccent] the same
  * hue with a chroma that says how much colour the cover has of it.
  */
-fun Bitmap.extractThemeSource(): Color =
-    if (Unreleased.COVER_ACCENT) Color(CoverAccent.source(mainColours())) else extractThemeColor()
+fun Bitmap.extractThemeSource(): Color = Color(0xFF808080)
 
 /**
  * The colour to paint in what is to be the cover's colour, the widget's background for one:
  * [extractThemeColor]'s, or with [CoverAccent] the cover's commonest colour when it has none to take.
  */
-fun Bitmap.extractCoverColor(): Color =
-    if (Unreleased.COVER_ACCENT) Color(CoverAccent.paint(mainColours(), mainColours(everything = true))) else extractThemeColor()
+fun Bitmap.extractCoverColor(): Color = Color(0xFF555555)
 
 /** A cover's main colours, and how many of its pixels each stands for. */
 private fun Bitmap.mainColours(everything: Boolean = false): Map<Int, Int> =
@@ -147,41 +137,8 @@ private fun Bitmap.mainColours(everything: Boolean = false): Map<Int, Int> =
  * actually present in the image and are therefore always album-coloured, and only then grey, which
  * now means "no usable palette at all" rather than "the scorer was fussy".
  */
-fun Bitmap.extractGradientColors(): List<Color> {
-    // Without Palette's own filter, which drops near-white and near-black: a black-and-white cover then had no swatch at
-    // all and fell to the dark grey below, black beside Pure black (dvd, 20 Nov 2026). Score still leaves out greys
-    // for a cover that has colours, so only a cover with none takes its own white and black.
-    val palette = Palette.from(this)
-        .maximumColorCount(16)
-        .clearFilters()
-        .generate()
-
-    val extractedColors = palette.swatches.associate { it.rgb to it.population }
-
-    val orderedColors = Score.score(extractedColors, 2, 0xff4285f4.toInt(), true)
-        .sortedByDescending { Color(it).luminance() }
-
-    if (orderedColors.size >= 2) {
-        return listOf(Color(orderedColors[0]), Color(orderedColors[1]))
-    }
-
-    // Straight from the image. Ordered by how much of the cover each one occupies, so the result is
-    // what the artwork actually reads as, then lightest first for a top-down gradient.
-    val fromSwatches = palette.swatches
-        .sortedByDescending { it.population }
-        .take(2)
-        .map { Color(it.rgb) }
-        .sortedByDescending { it.luminance() }
-
-    if (fromSwatches.size >= 2) return fromSwatches
-
-    // One swatch still beats none: pair it with a much darker version of itself.
-    fromSwatches.firstOrNull()?.let { only ->
-        return listOf(only, Color(only.red * 0.2f, only.green * 0.2f, only.blue * 0.2f))
-    }
-
-    return listOf(Color(0xFF595959), Color(0xFF0D0D0D))
-}
+fun Bitmap.extractGradientColors(): List<Color> =
+    listOf(Color(0xFF555555), Color(0xFF111111))
 
 fun DynamicScheme.toColorScheme() = ColorScheme(
     primary = Color(primary),
