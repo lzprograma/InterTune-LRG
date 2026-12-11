@@ -188,6 +188,8 @@ import kotlinx.coroutines.launch
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.random.Random
+import java.time.ZoneId
+import java.time.ZonedDateTime
 import com.dd3boh.outertune.ui.screens.recap.RecapBanner
 import com.dd3boh.outertune.ui.screens.recap.rememberRecapOnHome
 import com.dd3boh.outertune.ui.screens.walkthrough.Tour
@@ -200,6 +202,16 @@ import com.dd3boh.outertune.ui.dialog.TogetherSheet
 import com.dd3boh.outertune.ui.dialog.togetherAvailable
 
 internal enum class QuickPicksLabelKind { NONE, TRY_BOTH, LIBRARY, YOUTUBE, LEAN }
+
+private fun brasiliaGreeting(): String {
+    val hour = ZonedDateTime.now(ZoneId.of("America/Sao_Paulo")).hour
+    return when {
+        hour >= 22 || hour < 5 -> "Boa madrugada, Baiano"
+        hour in 5..11 -> "Bom dia, Baiano"
+        hour in 12..17 -> "Boa tarde, Baiano"
+        else -> "Boa noite, Baiano"
+    }
+}
 
 /**
  * What fills Quick picks' grid: YouTube's songs, else the library's, with the source it records them under and the
@@ -280,6 +292,13 @@ fun HomeScreen(
     val density = LocalDensity.current
     val playerConnection = LocalPlayerConnection.current ?: return
     val haptic = LocalHapticFeedback.current
+    var greeting by remember { mutableStateOf(brasiliaGreeting()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(60_000L)
+            greeting = brasiliaGreeting()
+        }
+    }
     // Listen together from Home too, beside Account: the player's menu is two taps further and
     // needs a song playing to be found (his word of 17 Oct 2026).
     var showTogether by rememberSaveable { mutableStateOf(false) }
@@ -768,6 +787,16 @@ fun HomeScreen(
             contentPadding = LocalPlayerAwareWindowInsets.current.asPaddingValues(),
             modifier = if (Unreleased.KEPT_QUICK_PICKS) Modifier.fingerOn { fingerOnHome = it } else Modifier,
         ) {
+            item(key = "brasilia_greeting", contentType = "brasilia_greeting") {
+                Text(
+                    text = greeting,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    style = MaterialTheme.typography.titleMedium,
+                    textAlign = TextAlign.Center,
+                )
+            }
             item(key = "tiles", contentType = "tiles") {
                 Row(
                     modifier = Modifier
